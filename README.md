@@ -33,7 +33,6 @@ julia --project=format format/archive.jl results --repo=../MadNLP.jl   # needs p
 |:---|---:|:---|
 | `acopf` | 132 | the 66 typical-operating-point cases of pglib-opf, each in the polar and in the rectangular form, through ExaModelsPower |
 | `cops` | 68 | the instances of COPS 3.0: three sizes of each of 20 problems, five tetra and three triangle meshes |
-| `cops-scaling` | 45 | nine COPS models at five sizes each, the scaling study of the ExaModels GPU paper |
 | `mittelmann` | 47 | the instances scored in Hans Mittelmann's AMPL-NLP benchmark, through ExaMittelmann |
 | `cutest` | 1338 | the CUTEst problems with at least as many free variables as equality constraints (`sets/cutest.txt`): through CUTEst.jl on the host, as ExaCUTEst models on a device |
 | `smoke` | 12 | small ACOPF and COPS instances, for a functional check |
