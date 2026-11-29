@@ -36,7 +36,7 @@ cuMadNLP = "0bc90ec8-66ae-4354-8e1d-92c57c2bd2b2"
 
 [sources]
 BenchmarkFormat = {path = "format"}
-COPSBenchmark = {rev = "dcabe7c1146141814f6482fb03f4c1ea89964e38", url = "https://github.com/madsuite-org/COPSBenchmark.jl"}
+COPSBenchmark = {rev = "211253c2d8234034765e41d4997e2a7a0acae19a", url = "https://github.com/madsuite-org/COPSBenchmark.jl"}
 ExaCUTEst = {rev = "867ca0154bb979bc9d050dbb7601be69be4c1e26", url = "https://github.com/madsuite-org/ExaCUTEst.jl"}
 ExaMittelmann = {rev = "df3ecb57bca7542b27eb28dbd0c28b90974c1b59", url = "https://github.com/madsuite-org/ExaMittelmann.jl"}
 ExaModels = {rev = "4dec7cf9e004fcffcd3ecc8c565a91d8543eaaaf", url = "https://github.com/madsuite-org/ExaModels.jl"}

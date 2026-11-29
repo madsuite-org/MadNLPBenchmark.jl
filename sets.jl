@@ -23,22 +23,31 @@ acopf_case(name, (label, form)) =
     "$(name)_$(label)" => (backend -> ExaModelsPower.opf_model("pglib_opf_$name.m"; backend, form)[1])
 acopf_cases(names) = [acopf_case(name, form) for name in names for form in ACOPF_FORMS]
 
-# COPS: the nine scaling models of the ExaModels GPU study at five sizes each, and the other
-# models of COPSBenchmark at their canonical sizes.
+# COPS: the 68 instances of COPS 3.0 (the `.par1`-`.par3` files of its AMPL models: three
+# sizes of each of 20 problems, five tetra meshes and three triangle meshes), in the size
+# arguments of COPSBenchmark (polygon takes 2nv, chain 4nh + 4).
 const COPS_CASES = [
-    (:bearing, (200, 200)), (:bearing, (300, 300)), (:bearing, (400, 400)), (:bearing, (600, 600)), (:bearing, (800, 800)),
-    (:camshape, (1600,)), (:camshape, (3200,)), (:camshape, (6400,)), (:camshape, (12800,)), (:camshape, (25600,)),
-    (:elec, (100,)), (:elec, (200,)), (:elec, (400,)), (:elec, (800,)), (:elec, (1600,)),
-    (:gasoil, (800,)), (:gasoil, (1600,)), (:gasoil, (3200,)), (:gasoil, (6400,)), (:gasoil, (12800,)),
-    (:marine, (400,)), (:marine, (800,)), (:marine, (1600,)), (:marine, (3200,)), (:marine, (6400,)),
-    (:pinene, (800,)), (:pinene, (1600,)), (:pinene, (3200,)), (:pinene, (6400,)), (:pinene, (12800,)),
-    (:robot, (400,)), (:robot, (800,)), (:robot, (1600,)), (:robot, (3200,)), (:robot, (6400,)),
-    (:rocket, (3200,)), (:rocket, (6400,)), (:rocket, (12800,)), (:rocket, (25600,)), (:rocket, (51200,)),
-    (:steering, (3200,)), (:steering, (6400,)), (:steering, (12800,)), (:steering, (25600,)), (:steering, (51200,)),
-    (:catmix, (100,)), (:chain, (800,)), (:channel, (100,)), (:glider, (100,)), (:methanol, (100,)),
-    (:minsurf, (50, 50)), (:polygon, (100,)), (:torsion, (50, 50)),
-    (:dirichlet, (20,)), (:henon, (10,)), (:lane_emden, (20,)),
-    (:tetra_duct12, ()), (:tetra_duct15, ()), (:tetra_duct20, ()), (:tetra_foam5, ()), (:tetra_gear, ()), (:tetra_hook, ()),
+    (:bearing, (50, 50)), (:bearing, (50, 75)), (:bearing, (50, 100)),
+    (:camshape, (800,)), (:camshape, (1000,)), (:camshape, (1200,)),
+    (:catmix, (100,)), (:catmix, (200,)), (:catmix, (400,)),
+    (:chain, (804,)), (:chain, (1604,)), (:chain, (3204,)),
+    (:channel, (200,)), (:channel, (400,)), (:channel, (800,)),
+    (:dirichlet, (10,)), (:dirichlet, (20,)), (:dirichlet, (40,)),
+    (:elec, (50,)), (:elec, (100,)), (:elec, (200,)),
+    (:gasoil, (100,)), (:gasoil, (200,)), (:gasoil, (400,)),
+    (:glider, (100,)), (:glider, (200,)), (:glider, (400,)),
+    (:henon, (10,)), (:henon, (20,)), (:henon, (40,)),
+    (:lane_emden, (10,)), (:lane_emden, (20,)), (:lane_emden, (40,)),
+    (:marine, (100,)), (:marine, (200,)), (:marine, (400,)),
+    (:methanol, (100,)), (:methanol, (200,)), (:methanol, (400,)),
+    (:minsurf, (50, 50)), (:minsurf, (50, 75)), (:minsurf, (50, 100)),
+    (:pinene, (100,)), (:pinene, (200,)), (:pinene, (400,)),
+    (:polygon, (100,)), (:polygon, (200,)), (:polygon, (400,)),
+    (:robot, (200,)), (:robot, (400,)), (:robot, (800,)),
+    (:rocket, (400,)), (:rocket, (800,)), (:rocket, (1600,)),
+    (:steering, (200,)), (:steering, (400,)), (:steering, (800,)),
+    (:torsion, (50, 50)), (:torsion, (50, 75)), (:torsion, (50, 100)),
+    (:tetra_duct15, ()), (:tetra_duct20, ()), (:tetra_foam5, ()), (:tetra_gear, ()), (:tetra_hook, ()),
     (:triangle_deer, ()), (:triangle_pacman, ()), (:triangle_turtle, ()),
 ]
 function cops_case((model, args))
