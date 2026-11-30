@@ -39,8 +39,8 @@ BenchmarkFormat = {path = "format"}
 COPSBenchmark = {rev = "211253c2d8234034765e41d4997e2a7a0acae19a", url = "https://github.com/madsuite-org/COPSBenchmark.jl"}
 ExaCUTEst = {rev = "867ca0154bb979bc9d050dbb7601be69be4c1e26", url = "https://github.com/madsuite-org/ExaCUTEst.jl"}
 ExaMittelmann = {rev = "df3ecb57bca7542b27eb28dbd0c28b90974c1b59", url = "https://github.com/madsuite-org/ExaMittelmann.jl"}
-ExaModels = {rev = "4dec7cf9e004fcffcd3ecc8c565a91d8543eaaaf", url = "https://github.com/madsuite-org/ExaModels.jl"}
-ExaModelsIO = {rev = "4dec7cf9e004fcffcd3ecc8c565a91d8543eaaaf", subdir = "ExaModelsIO", url = "https://github.com/madsuite-org/ExaModels.jl"}
+ExaModels = {rev = "247ac0050362056529344f7ac66c5dbb4bb0a5ee", url = "https://github.com/madsuite-org/ExaModels.jl"}
+ExaModelsIO = {rev = "247ac0050362056529344f7ac66c5dbb4bb0a5ee", subdir = "ExaModelsIO", url = "https://github.com/madsuite-org/ExaModels.jl"}
 ExaModelsPower = {rev = "dbe96005978caee5b63cf1c13722ae2f4b5c67f9", url = "https://github.com/madsuite-org/ExaModelsPower.jl"}
 ExaModelsSIF = {rev = "937915a3118ae06481f4300c4518b662be584f07", url = "https://github.com/madsuite-org/ExaModelsSIF.jl"}
 MadCore = {path = "madnlp/MadCore"}
