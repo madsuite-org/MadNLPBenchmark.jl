@@ -3,20 +3,13 @@ uuid = "dabdbe9e-1875-4984-9f44-02ea575dbdb4"
 version = "0.4.0"
 
 [deps]
+CNLPLib = "e8ddee8d-ce21-405b-9ec9-45cea2c1b284"
 BenchmarkFormat = "6d1f3b8e-42a7-4e1c-9a55-0f0f4c1d7e21"
-COPSBenchmark = "3c263af4-7bba-497b-afe4-00c59a0a48a5"
 CUDA = "052768ef-5323-5732-b1bb-66c8b64840ba"
 CUDSS = "45b445bb-4962-46a0-9369-b4df9d0f772e"
-CUTEst = "1b53aba6-35b6-5f92-a507-53c67d53f819"
 Dates = "ade2ca70-3891-5945-98fb-dc099432e06a"
 DelimitedFiles = "8bb1440f-4735-579b-a4ab-409b98df4dab"
 Distributed = "8ba89e20-285c-5b6f-9357-94700520ee1b"
-ExaCUTEst = "9cb3a1db-3fb4-4d49-92ce-e401df6f29bb"
-ExaMittelmann = "4a782417-a389-4eb4-8fdf-efdc5dee37fc"
-ExaModels = "1037b233-b668-4ce9-9b63-f9f681f55dd2"
-ExaModelsIO = "5de388b7-cc24-42d7-844b-21625f2005ef"
-ExaModelsPower = "2fff4b78-0b6c-428d-bac8-85ccea8c4bdf"
-ExaModelsSIF = "7f0b2a4e-8c3d-4a9b-9e6f-5b2a1c9d8e01"
 FileWatching = "7b1f6079-737a-58dc-b8bc-7a2ca5c1b5ee"
 HSL = "34c5aeac-e683-54a6-a0e9-6e0fdc586c50"
 HSL_jll = "017b0a0e-03f4-516a-9b91-836bbd1904dd"
@@ -35,14 +28,8 @@ TOML = "fa267f1f-6049-4f14-aa54-33bafae1ed76"
 cuMadNLP = "0bc90ec8-66ae-4354-8e1d-92c57c2bd2b2"
 
 [sources]
+CNLPLib = {url = "https://github.com/madsuite-org/cnlplib", subdir = "interfaces/CNLPLib.jl"}
 BenchmarkFormat = {path = "format"}
-COPSBenchmark = {rev = "211253c2d8234034765e41d4997e2a7a0acae19a", url = "https://github.com/madsuite-org/COPSBenchmark.jl"}
-ExaCUTEst = {rev = "867ca0154bb979bc9d050dbb7601be69be4c1e26", url = "https://github.com/madsuite-org/ExaCUTEst.jl"}
-ExaMittelmann = {rev = "df3ecb57bca7542b27eb28dbd0c28b90974c1b59", url = "https://github.com/madsuite-org/ExaMittelmann.jl"}
-ExaModels = {rev = "4dec7cf9e004fcffcd3ecc8c565a91d8543eaaaf", url = "https://github.com/madsuite-org/ExaModels.jl"}
-ExaModelsIO = {rev = "4dec7cf9e004fcffcd3ecc8c565a91d8543eaaaf", subdir = "ExaModelsIO", url = "https://github.com/madsuite-org/ExaModels.jl"}
-ExaModelsPower = {rev = "dbe96005978caee5b63cf1c13722ae2f4b5c67f9", url = "https://github.com/madsuite-org/ExaModelsPower.jl"}
-ExaModelsSIF = {rev = "937915a3118ae06481f4300c4518b662be584f07", url = "https://github.com/madsuite-org/ExaModelsSIF.jl"}
 MadCore = {path = "madnlp/MadCore"}
 MadCoreGPU = {path = "madnlp/MadCoreGPU"}
 MadNLP = {path = "madnlp/MadNLP"}
@@ -52,7 +39,6 @@ cuMadNLP = {path = "madnlp/cuMadNLP"}
 [compat]
 CUDA = "~6.5"
 CUDSS = "~1.0"
-CUTEst = "~1.3"
 HSL = "0.5"
 Ipopt_jll = "=300.1400.1902"
 MadCore = "0.12"
@@ -65,9 +51,3 @@ cuMadNLP = "0.12"
 
 [benchmark]
 hsl = "2025.7.21"
-
-[preferences.COPSBenchmark]
-precompile = true
-
-[preferences.ExaCUTEst]
-precompile = true
