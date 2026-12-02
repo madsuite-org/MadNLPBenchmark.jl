@@ -1,6 +1,40 @@
 # The problem sets. `SETS[name]()` returns the instances of a set as `name => build`, where
 # `build(backend)` returns the model on that backend (`nothing` for the host). Included by
-# session.jl after the problem packages are loaded.
+# session.jl after CNLPLib is loaded.
+#
+# Every instance is a model of a compiled cnlp library (https://cnlplib.madsuite.org), read
+# through CNLPLib.jl: on the host through the library's host tier, on a GPU through its device
+# tier. Nothing is compiled or decoded when a run starts. The libraries come from the cnlp
+# registry, at the channel CNLP_CHANNEL (default `nightly`): cutest (ExaCUTEst.jl), emp
+# (ExaModelsPower.jl), cops (COPSBenchmark.jl) and mittelmann (ExaMittelmann.jl).
+const CNLP_CHANNEL = get(ENV, "CNLP_CHANNEL", "nightly")
+cnlp_lib(name) = CNLPLib.lib(isempty(CNLP_CHANNEL) ? name : "$name@$CNLP_CHANNEL")
+cnlp_build(lib, model, args...) = backend -> CNLPModel(cnlp_lib(lib), model, args...; backend)
+
+# The symbol a library exports a model under: its name in lowercase with every other character
+# replaced by `_`, and `_` in front of a leading digit (`ba_l1`, `qcqp500_1c`, `_10foldtr`).
+function cnlp_prefix(name)
+    s = replace(lowercase(name), r"[^a-z0-9_]" => "_")
+    return Symbol(isdigit(first(s)) ? "_" * s : s)
+end
+
+# The libraries (and the pglib-opf data set) the chosen sets read, installed or loaded once,
+# by the coordinating process before any worker starts, so workers never install at once.
+const SET_LIBRARIES = Dict("acopf" => ["emp"], "cops" => ["cops"], "mittelmann" => ["mittelmann"],
+                           "cutest" => ["cutest"], "smoke" => ["emp", "cops"])
+function prepare_libraries(sets)
+    for set in sets, lib in get(SET_LIBRARIES, set, String[])
+        cnlp_lib(lib)
+    end
+    if any(in(("acopf", "smoke")), sets)
+        try
+            CNLPLib.data_file("pglib_opf_case14_ieee")
+        catch
+            CNLPLib.install("pglib")
+        end
+    end
+    return nothing
+end
 
 # The 66 typical-operating-point cases of pglib-opf, each in the polar and in the rectangular form.
 const ACOPF_CASES = [
@@ -18,9 +52,10 @@ const ACOPF_CASES = [
     "case10000_goc", "case10192_epigrids", "case10480_goc", "case13659_pegase", "case19402_goc",
     "case20758_epigrids", "case24464_goc", "case30000_goc", "case78484_epigrids",
 ]
-const ACOPF_FORMS = ("polar" => ExaModelsPower.Polar(), "rect" => ExaModelsPower.Rect())
-acopf_case(name, (label, form)) =
-    "$(name)_$(label)" => (backend -> ExaModelsPower.opf_model("pglib_opf_$name.m"; backend, form)[1])
+# AC OPF in the polar and rectangular forms: the emp library's acp and acr models, built from
+# the pglib-opf case file of the installed data set.
+const ACOPF_FORMS = ("polar" => :acp, "rect" => :acr)
+acopf_case(name, (label, model)) = "$(name)_$(label)" => cnlp_build("emp", model, "pglib_opf_$name")
 acopf_cases(names) = [acopf_case(name, form) for name in names for form in ACOPF_FORMS]
 
 # COPS: the 68 instances of COPS 3.0 (the `.par1`-`.par3` files of its AMPL models: three
@@ -50,32 +85,13 @@ const COPS_CASES = [
     (:tetra_duct15, ()), (:tetra_duct20, ()), (:tetra_foam5, ()), (:tetra_gear, ()), (:tetra_hook, ()),
     (:triangle_deer, ()), (:triangle_pacman, ()), (:triangle_turtle, ()),
 ]
+# A COPS model with a size takes it as the library model's arguments; the PDE and mesh
+# instances (`dirichlet_10`, `tetra_duct15`) are fixed models of the library under their names.
+const COPS_FIXED = (:dirichlet, :henon, :lane_emden, :tetra_duct15, :tetra_duct20, :tetra_foam5,
+                    :tetra_gear, :tetra_hook, :triangle_deer, :triangle_pacman, :triangle_turtle)
 function cops_case((model, args))
     name = string(model) * (isempty(args) ? "" : "_" * join(args, "x"))
-    f = getproperty(COPSBenchmark, Symbol(model, :_model))
-    # prod = true: the tetra and triangle models need Jacobian-transpose products on a device
-    return name => (backend -> f(COPSBenchmark.ExaModelsBackend(), args...; backend, prod = true))
-end
-
-# CUTEst.jl decodes and compiles a problem in one directory of its installation, which two
-# processes cannot do at once, so one process of run.jl decodes them and workers only load them.
-cutest_host_model(name) = CUTEst.CUTEstModel{Float64}(name; decode = false)
-cutest_decoded(name) = all(isfile, joinpath.(CUTEst.libsif_path, ["lib$(name)_double.so", "OUTSDIF_$name.d"]))
-function decode_cutest(names, progress = nothing)
-    for name in names
-        # machines sharing a Julia depot (the nodes of a cluster) share this directory too: one
-        # decodes a problem while the others wait for it
-        cutest_decoded(name) || FileWatching.Pidfile.mkpidlock(joinpath(CUTEst.libsif_path, "$name.decoding"); stale_age = 900) do
-            cutest_decoded(name) || try
-                finalize(CUTEst.CUTEstModel{Float64}(name))
-            catch err
-                @warn "$name: could not be decoded" exception = err
-            end
-        end
-        progress === nothing || put!(progress, name)
-    end
-    progress === nothing || close(progress)
-    return
+    return name => (model in COPS_FIXED ? cnlp_build("cops", Symbol(name)) : cnlp_build("cops", model, args...))
 end
 
 # Instances of one COPS model share a compiled model type, and so do the meshes of one kind.
@@ -86,13 +102,12 @@ const SETS = Dict{String, Function}(
     "cops" => () -> cops_case.(COPS_CASES),
     # the instances scored in Hans Mittelmann's AMPL-NLP benchmark table
     "mittelmann" => () -> [
-        name => (backend -> ExaMittelmann.mittelmann(name; backend))
-            for name in ExaMittelmann.mittelmann_instances(; benchmark = true)
+        name => cnlp_build("mittelmann", cnlp_prefix(name))
+            for name in readlines(joinpath(@__DIR__, "sets", "mittelmann.txt"))
     ],
-    # the CUTEst problems with at least as many free variables as equality constraints: on the
-    # host through CUTEst.jl, on a device as ExaCUTEst models
+    # the CUTEst problems with at least as many free variables as equality constraints
     "cutest" => () -> [
-        name => (backend -> backend === nothing ? cutest_host_model(name) : ExaCUTEst.ExaCUTEstModel(name; backend))
+        name => cnlp_build("cutest", cnlp_prefix(name))
             for name in readlines(joinpath(@__DIR__, "sets", "cutest.txt"))
     ],
     # a few small instances, for a functional check of a configuration and for CI

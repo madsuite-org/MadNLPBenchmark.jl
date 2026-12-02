@@ -31,13 +31,17 @@ julia --project=format format/archive.jl results --repo=../MadNLP.jl   # needs p
 
 | set | instances | source |
 |:---|---:|:---|
-| `acopf` | 132 | the 66 typical-operating-point cases of pglib-opf, each in the polar and in the rectangular form, through ExaModelsPower |
-| `cops` | 68 | the instances of COPS 3.0: three sizes of each of 20 problems, five tetra and three triangle meshes |
-| `mittelmann` | 47 | the instances scored in Hans Mittelmann's AMPL-NLP benchmark, through ExaMittelmann |
-| `cutest` | 1338 | the CUTEst problems with at least as many free variables as equality constraints (`sets/cutest.txt`): through CUTEst.jl on the host, as ExaCUTEst models on a device |
+| `acopf` | 132 | the 66 typical-operating-point cases of pglib-opf, each in the polar and in the rectangular form: the `emp` library's `acp` and `acr` models |
+| `cops` | 68 | the instances of COPS 3.0: three sizes of each of 20 problems, five tetra and three triangle meshes: the `cops` library |
+| `mittelmann` | 47 | the instances scored in Hans Mittelmann's AMPL-NLP benchmark (`sets/mittelmann.txt`): the `mittelmann` library |
+| `cutest` | 1338 | the CUTEst problems with at least as many free variables as equality constraints (`sets/cutest.txt`): the `cutest` library |
 | `smoke` | 12 | small ACOPF and COPS instances, for a functional check |
 
-The sets are defined in `sets.jl`. Every set runs on the host and on a CUDA device.
+The sets are defined in `sets.jl`. Every set runs on the host and on a CUDA device. Every instance is a model of a
+compiled [cnlp](https://cnlplib.madsuite.org) library, read through CNLPLib.jl: through the library's host tier on
+the host and its device tier on a GPU, so nothing is compiled or decoded when a run starts. The libraries are the
+registry's builds at the channel `CNLP_CHANNEL` (default `nightly`), installed with the `cnlp` command
+(`curl -fsSL https://cnlplib.madsuite.org/install | sh`) once, before the workers start.
 
 ## Configurations
 
@@ -99,10 +103,6 @@ the machine's memory during a solve is treated the same way.
 its state (`building`, `waiting` for a GPU, `solving`, `working`) and for how long, longest
 first, with its memory, followed by the solved counts and mean times so far. The same report
 is kept in `summary.md` beside the result files, rewritten every 5 s. It also appears in the log.
-
-**CUTEst.** On the host one more process decodes the problems, one after the other, while the
-workers solve the sets ahead of CUTEst, so list `cutest` last. The decoded files stay in
-CUTEst.jl's directory for later runs.
 
 **Options.** `--options` takes `name=value` pairs, separated by commas, and runs them on top of
 the `default` configuration of the device. Values are read, never evaluated, and are never quoted:

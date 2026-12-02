@@ -5,10 +5,10 @@
 using SHA
 import FileWatching
 import Krylov   # GMRES refinement (KrylovIterator) on the host, which cuMadNLP loads on a GPU
-using MadNLP, HSL, ExaModels, ExaModelsPower, COPSBenchmark, ExaMittelmann, NLPModels, NLPModelsIpopt
-# CUTEst: the compiled SIF decoders of CUTEst.jl on the host, ExaCUTEst models on a device
-"cutest" in SET_NAMES && (DEVICE == :cuda ? (@eval using ExaCUTEst) : (@eval using CUTEst))
+using MadNLP, HSL, NLPModels, NLPModelsIpopt
+# the instances: models of compiled cnlp libraries (sets.jl); CUDA before CNLPLib's device tier
 DEVICE == :cuda && @eval using CUDA, cuMadNLP
+using CNLPLib
 
 include(joinpath(@__DIR__, "sets.jl"))
 include(joinpath(@__DIR__, "configs.jl"))
@@ -42,16 +42,24 @@ function solve_here(set, case, config_names, options, warmup, events, token)
         case, builds[case], chosen; options, warmup, report = event -> put!(events, event), prepare = compile_model, guard,
         log = config -> joinpath(logs, "$(case)__$config.txt"),
         backend = DEVICE == :cuda ? CUDABackend() : nothing,
-        release = set == "cutest" && DEVICE == :cpu ? finalize : (m -> nothing),
         reclaim = DEVICE == :cuda ? CUDA.reclaim : (() -> nothing),
     )
     put!(events, :done)
     return nothing
 end
 
-# Compile the callbacks of an ExaModel before the timed solve. A device kernel compiles when it
-# first launches, so this also evaluates them once at the starting point.
-compile_model(m) = m isa ExaModels.AbstractExaModel ? ExaModels.precompile_callbacks(m) : nothing
+# Evaluate every callback once at the starting point before the timed solve: the first call
+# into a library starts its runtime, and on a GPU loads its device code.
+function compile_model(m)
+    x, y = m.meta.x0, similar(m.meta.x0, m.meta.ncon)
+    fill!(y, 1)
+    NLPModels.obj(m, x); NLPModels.grad(m, x)
+    if m.meta.ncon > 0
+        NLPModels.cons(m, x); NLPModels.jac_coord(m, x)
+    end
+    NLPModels.hess_coord(m, x, y)
+    return nothing
+end
 
 # Ipopt_jll encodes the version of Ipopt as 100 times each of its parts.
 function ipopt_version()
@@ -80,7 +88,7 @@ function warm_up(config_names, options)
     for form in ACOPF_FORMS
         solve_case("warm-up", last(acopf_case("case14_ieee", form)), chosen; backend, options, warmup = false, prepare = compile_model, log = config -> "/dev/null")
     end
-    "cutest" in SET_NAMES && DEVICE == :cpu &&
-        solve_case("warm-up", b -> cutest_host_model("HS15"), chosen; options, warmup = false, release = finalize, log = config -> "/dev/null")
+    "cutest" in SET_NAMES &&
+        solve_case("warm-up", cnlp_build("cutest", :hs15), chosen; backend, options, warmup = false, prepare = compile_model, log = config -> "/dev/null")
     return nothing
 end
