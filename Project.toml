@@ -36,6 +36,7 @@ MadCoreGPU = {path = "madnlp/MadCoreGPU"}
 MadNLP = {path = "madnlp/MadNLP"}
 MadNLPCore = {path = "madnlp/MadNLPCore"}
 cuMadNLP = {path = "madnlp/cuMadNLP"}
+SparseDirectSolver = {rev = "13caafd82786456751a50109ba57fa11b9dcce74", url = "https://github.com/exanauts/SparseDirectSolver.jl"}
 
 [compat]
 SparseDirectSolver = "0.4"
