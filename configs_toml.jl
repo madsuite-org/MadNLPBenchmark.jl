@@ -4,7 +4,14 @@
 #     julia --project=. configs_toml.jl           # check that configs.toml is up to date
 #     julia --project=. configs_toml.jl --write   # rewrite it
 
-using MadNLP, HSL, NLPModels, NLPModelsIpopt, cuMadNLP, SHA, TOML
+using MadNLP, HSL, NLPModels, NLPModelsIpopt, SHA, TOML
+# the CUDA package by its name in the checkout (CuMadNLP since MadNLP v0.12.1), as cuMadNLP here
+if isdir(joinpath(@__DIR__, "madnlp", "CuMadNLP"))
+    import CuMadNLP
+    const cuMadNLP = CuMadNLP
+else
+    import cuMadNLP
+end
 
 include(joinpath(@__DIR__, "configs.jl"))
 
