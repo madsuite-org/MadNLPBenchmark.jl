@@ -11,7 +11,7 @@ function parse_args(args)
         "usage: run.jl <set>[,<set>...] [--config=a,b] [--device=cpu|cuda|cpu,cuda] [--workers=auto|N] [--workers-per-gpu=2] [--root=DIR] [--out=DIR] " *
             "[--only=case,...] [--tol=1e-8] [--wall=600] [--cuda-wall=600] [--margin=S] [--status-every=600] [--options=name=value,...] [--no-warmup] [--overwrite] [--verbose]"
     )
-    opt = Dict{String, String}("device" => "cpu", "config" => "default", "tol" => "1e-8", "wall" => "600", "cuda-wall" => "600", "workers" => "auto")
+    opt = Dict{String, String}("device" => "cpu", "config" => "default", "tol" => "1e-8", "wall" => "600", "cuda-wall" => "600", "workers" => get(ENV, "BENCHMARK_WORKERS", "auto"))   # BENCHMARK_WORKERS: fewer solves at a time on a whole node, for timings
     flags = Set{String}()
     for a in args[(begin + 1):end]
         m = match(r"^--([a-z-]+)(?:=(.*))?$", a)
