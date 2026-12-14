@@ -24,7 +24,7 @@ class TestHarness(unittest.TestCase):
         the harness then sets up only where it was committed from (it happened twice)."""
         import tomllib
         sources = tomllib.load(open(os.path.join(HERE, "..", "Project.toml"), "rb"))["sources"]
-        for pkg in ("MadCore", "MadCoreGPU", "MadNLP", "MadNLPCore", "cuMadNLP"):
+        for pkg in ("MadCore", "MadCoreGPU", "MadNLP", "MadNLPCore", "CuMadNLP"):
             self.assertEqual(sources[pkg], {"path": f"madnlp/{pkg}"}, pkg)
         for pkg, src in sources.items():
             path = src.get("path", "")
