@@ -28,7 +28,7 @@ TOML = "fa267f1f-6049-4f14-aa54-33bafae1ed76"
 CuMadNLP = "0bc90ec8-66ae-4354-8e1d-92c57c2bd2b2"
 
 [sources]
-CNLPLib = {url = "https://github.com/madsuite-org/cnlplib", subdir = "interfaces/CNLPLib.jl"}
+CNLPLib = {url = "https://github.com/madsuite-org/cnlplib", rev = "cumadnlp-name", subdir = "interfaces/CNLPLib.jl"}
 BenchmarkFormat = {path = "format"}
 MadCore = {path = "madnlp/MadCore"}
 MadCoreGPU = {path = "madnlp/MadCoreGPU"}
