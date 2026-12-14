@@ -93,7 +93,7 @@ function configs(device::Symbol; hsl::Bool = HSL.LIBHSL_isfunctional())
         # iteration, and a solve rejected by iterative refinement redoes the analysis
         push!(
             c, "augmented_cudss" => (;
-                kkt_system = MadNLP.SparseKKTSystem, linear_solver = cuMadNLP.CUDSSSolver,
+                kkt_system = MadNLP.SparseKKTSystem, linear_solver = CuMadNLP.CUDSSSolver,
                 cudss_pivoting = true, cudss_pivot_type = 'B', cudss_matching = true, cudss_matching_alg = "algo6",
                 cudss_deferred_analysis = true, cudss_refactorization = false, cudss_reanalyze_on_improve = true,
             ),
@@ -119,7 +119,7 @@ const OPTION_VALUES = Dict{String, Function}(
     "SparseUnreducedKKTSystem" => () -> MadNLP.SparseUnreducedKKTSystem,
     "MumpsSolver" => () -> MadNLP.MumpsSolver, "CHOLMODSolver" => () -> MadNLP.CHOLMODSolver,
     "Ma27Solver" => () -> MadNLP.Ma27Solver, "Ma57Solver" => () -> MadNLP.Ma57Solver,
-    "CUDSSSolver" => () -> cuMadNLP.CUDSSSolver,
+    "CUDSSSolver" => () -> CuMadNLP.CUDSSSolver,
     "RelaxEquality" => () -> MadNLP.RelaxEquality, "EnforceEquality" => () -> MadNLP.EnforceEquality,
     "RelaxBound" => () -> MadNLP.RelaxBound, "MakeParameter" => () -> MadNLP.MakeParameter,
     "DualInitializeSetZero" => () -> MadNLP.DualInitializeSetZero,
@@ -167,7 +167,7 @@ function madnlp_name(word)
     haskey(OPTION_VALUES, word) && return OPTION_VALUES[word]()
     occursin(r"^[A-Za-z_][A-Za-z0-9_]*$", word) || return nothing
     sym = Symbol(word)
-    for m in (MadNLP, (isdefined(Main, :cuMadNLP) ? (Main.cuMadNLP,) : ())...)
+    for m in (MadNLP, (isdefined(Main, :CuMadNLP) ? (Main.CuMadNLP,) : ())...)
         isdefined(m, sym) || continue
         v = getfield(m, sym)
         (v isa Type || v isa Enum) && return v
@@ -234,7 +234,7 @@ normalized_options(text) = join(sort!(split_top(text)), ",")
 custom_name(text) = "custom-" * bytes2hex(SHA.sha1(normalized_options(text)))[1:8]
 
 "The linear solvers a preset may choose on `device`."
-preset_solvers(device) = device == :cuda ? [cuMadNLP.CUDSSSolver] :
+preset_solvers(device) = device == :cuda ? [CuMadNLP.CUDSSSolver] :
     [getfield(MadNLP, s) for s in (:MumpsSolver, :CHOLMODSolver, :LDLSolver, :LapackCPUSolver, :UmfpackSolver, :Ma27Solver, :Ma57Solver) if isdefined(MadNLP, s)]
 
 function validate(configs)

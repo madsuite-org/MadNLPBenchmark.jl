@@ -7,7 +7,7 @@ import FileWatching
 import Krylov   # GMRES refinement (KrylovIterator) on the host, which cuMadNLP loads on a GPU
 using MadNLP, HSL, NLPModels, NLPModelsIpopt
 # the instances: models of compiled cnlp libraries (sets.jl); CUDA before CNLPLib's device tier
-DEVICE == :cuda && @eval using CUDA, cuMadNLP
+DEVICE == :cuda && @eval using CUDA, CuMadNLP
 using CNLPLib
 
 include(joinpath(@__DIR__, "sets.jl"))

@@ -20,7 +20,7 @@ function main(args)
     # MadCoreGPU, a package until MadNLP.jl#753 folded it into MadCore's extensions (2026-11-24): a
     # checkout without it is set up without it
     isdir(joinpath(madnlp, "MadCoreGPU")) || drop_package("MadCoreGPU")
-    for pkg in filter(p -> isdir(joinpath(madnlp, p)), ("MadCore", "MadCoreGPU", "MadNLP", "MadNLPCore", "cuMadNLP"))
+    for pkg in filter(p -> isdir(joinpath(madnlp, p)), ("MadCore", "MadCoreGPU", "MadNLP", "MadNLPCore", "cuMadNLP", "CuMadNLP"))
         version = VersionNumber(TOML.parsefile(joinpath(madnlp, pkg, "Project.toml"))["version"])
         version in Pkg.Versions.semver_spec(compat[pkg]) ||
             error("$pkg $version in $madnlp is outside the [compat] bound $(compat[pkg]) of this benchmark")
@@ -60,7 +60,7 @@ function drop_package(name)
 end
 
 function repository_sources(madnlp)
-    ours = ("MadCore", "MadCoreGPU", "MadNLP", "MadNLPCore", "cuMadNLP")
+    ours = ("MadCore", "MadCoreGPU", "MadNLP", "MadNLPCore", "cuMadNLP", "CuMadNLP")
     found = Dict{String, Dict{String, Any}}()
     pinned = get(TOML.parsefile(joinpath(@__DIR__, "Project.toml")), "sources", Dict())
     for pkg in filter(p -> isdir(joinpath(madnlp, p)), ours)
