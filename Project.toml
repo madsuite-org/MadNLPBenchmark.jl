@@ -25,7 +25,7 @@ NLPModelsIpopt = "f4238b75-b362-5c4c-b852-0801c9a21d71"
 Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
 SHA = "ea8e919c-243c-51af-8825-aaa63cd721ce"
 TOML = "fa267f1f-6049-4f14-aa54-33bafae1ed76"
-cuMadNLP = "0bc90ec8-66ae-4354-8e1d-92c57c2bd2b2"
+CuMadNLP = "0bc90ec8-66ae-4354-8e1d-92c57c2bd2b2"
 
 [sources]
 CNLPLib = {url = "https://github.com/madsuite-org/cnlplib", subdir = "interfaces/CNLPLib.jl"}
@@ -34,7 +34,7 @@ MadCore = {path = "madnlp/MadCore"}
 MadCoreGPU = {path = "madnlp/MadCoreGPU"}
 MadNLP = {path = "madnlp/MadNLP"}
 MadNLPCore = {path = "madnlp/MadNLPCore"}
-cuMadNLP = {path = "madnlp/cuMadNLP"}
+CuMadNLP = {path = "madnlp/CuMadNLP"}
 
 [compat]
 CUDA = "~6.5"
@@ -47,7 +47,7 @@ MadNLP = "0.12"
 MadNLPCore = "0.12"
 NLPModels = "0.21.12"
 NLPModelsIpopt = "0.11"
-cuMadNLP = "0.12"
+CuMadNLP = "0.12"
 
 [benchmark]
 hsl = "2025.7.21"

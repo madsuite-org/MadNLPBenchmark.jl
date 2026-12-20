@@ -15,12 +15,16 @@ function main(args)
     length(pos) == 1 || error("usage: julia setup.jl MADNLP [--hsl=PATH]")
     madnlp = abspath(only(pos))
     isdir(joinpath(madnlp, "MadNLPCore")) || error("$madnlp is not a checkout of MadNLP.jl")
+    # the CUDA package, CuMadNLP since MadNLP v0.12.1 (MadNLP.jl#788) and cuMadNLP before, the same
+    # package (one UUID): a checkout from before is set up under the old name, with the CNLPLib.jl
+    # from before CNLPLib's weak dependency took the new one (cnlplib#50)
+    isdir(joinpath(madnlp, "cuMadNLP")) && old_gpu_name()
     # Pkg does not hold a package taken from a path to [compat], so the bounds are checked here
     compat = TOML.parsefile(joinpath(@__DIR__, "Project.toml"))["compat"]
     # MadCoreGPU, a package until MadNLP.jl#753 folded it into MadCore's extensions (2026-11-24): a
     # checkout without it is set up without it
     isdir(joinpath(madnlp, "MadCoreGPU")) || drop_package("MadCoreGPU")
-    for pkg in filter(p -> isdir(joinpath(madnlp, p)), ("MadCore", "MadCoreGPU", "MadNLP", "MadNLPCore", "cuMadNLP"))
+    for pkg in filter(p -> isdir(joinpath(madnlp, p)), ("MadCore", "MadCoreGPU", "MadNLP", "MadNLPCore", "CuMadNLP", "cuMadNLP"))
         version = VersionNumber(TOML.parsefile(joinpath(madnlp, pkg, "Project.toml"))["version"])
         version in Pkg.Versions.semver_spec(compat[pkg]) ||
             error("$pkg $version in $madnlp is outside the [compat] bound $(compat[pkg]) of this benchmark")
@@ -59,8 +63,22 @@ function drop_package(name)
     return
 end
 
+"The last commit of cnlplib whose CNLPLib.jl names the CUDA package cuMadNLP (before cnlplib#50)."
+const CNLPLIB_OLD_GPU_NAME = "92fcaedd95a03bcfc1eb105c19b806bb6e0d41bd"
+
+"Project.toml with the CUDA package under its name before MadNLP v0.12.1, and the CNLPLib.jl for it."
+function old_gpu_name()
+    path = joinpath(@__DIR__, "Project.toml")
+    text = read(path, String)
+    text = replace(text, r"^CuMadNLP = "m => "cuMadNLP = ", "madnlp/CuMadNLP" => "madnlp/cuMadNLP")
+    text = replace(text, r"^(CNLPLib = \{url = \"[^\"]*\")"m => SubstitutionString("\\1, rev = \"$CNLPLIB_OLD_GPU_NAME\""))
+    write(path, text)
+    println("cuMadNLP: the CUDA package's name in this checkout of MadNLP.jl, set up under it with CNLPLib at $CNLPLIB_OLD_GPU_NAME")
+    return
+end
+
 function repository_sources(madnlp)
-    ours = ("MadCore", "MadCoreGPU", "MadNLP", "MadNLPCore", "cuMadNLP")
+    ours = ("MadCore", "MadCoreGPU", "MadNLP", "MadNLPCore", "CuMadNLP", "cuMadNLP")
     found = Dict{String, Dict{String, Any}}()
     pinned = get(TOML.parsefile(joinpath(@__DIR__, "Project.toml")), "sources", Dict())
     for pkg in filter(p -> isdir(joinpath(madnlp, p)), ours)
